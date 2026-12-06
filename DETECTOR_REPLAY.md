@@ -3,7 +3,7 @@
 The standalone demo runs the OpenCV Zoo YOLOX-S model on the CPU. It composites two transformed copies of a licensed photo into a 24-frame crossing scene with a short occlusion. A one-to-one intersection-over-union tracker labels visible detections, then the existing AEGIS-4D replay clock and frame store verify every annotated frame. The output includes an offline browser viewer, individual artifacts and frame-level detection and tracking records.
 
 ~~~mermaid
-flowchart LR
+flowchart TD
   A[CC0 photo and generated motion] --> B[OpenCV DNN YOLOX-S]
   B --> C[Session-local box association]
   C --> D[Annotated frames and per-frame detections]

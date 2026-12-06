@@ -4,6 +4,12 @@ A local computer vision and synthetic replay demonstration built from the AEGIS-
 
 ![Offline replay with two local track labels and an annotated frame checksum](evidence/detector-replay-preview.png)
 
+## Why build an inspectable perception loop?
+
+A detector's boxes are useful only if a reviewer can understand their timing and replay the frame that produced them. I integrated CPU detection, a local tracker and existing verified frame storage into a small offline demonstration. Broader AEGIS research asks how an evidence-based world state can evolve over time. This release contains the standalone association and replay path.
+
+[Perception and replay architecture, timing boundaries and roadmap](DESIGN.md) · [Model and input acquisition](DETECTOR_REPLAY.md) · [Validation results](VALIDATION.md)
+
 ## Run the synthetic replay
 
 Use Python 3.11. From the source root, create an isolated virtual environment and install the reviewed pins.
@@ -19,7 +25,7 @@ python -m scripts.replay_demo --output demo
 Open `demo/replay.html` in a browser. Play, pause, step or scrub through 12 deterministic frames and inspect their replay times and checksums. The artifact store round-trips each encoded frame through a SHA-256 check before the viewer is generated. The demo runs offline with generated shapes after dependency installation.
 
 ~~~mermaid
-flowchart LR
+flowchart TD
   A[Seeded synthetic source] --> B[Validated image decode]
   B --> C[Replay clock]
   C --> D[Atomic SHA-256 frame store]

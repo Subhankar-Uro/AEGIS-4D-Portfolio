@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEGIS-4D synthetic replay</title>
+<style>
+:root { color-scheme:dark; color:#edf6f6; background:#102023; font: 1rem system-ui,sans-serif; }
+main { max-width:54rem; margin:3rem auto; padding:0 1.25rem; }
+h1 { font-size:clamp(2rem,5vw,3rem); margin:.3em 0 .5em; }
+img { display:block; width:min(100%,40rem); height:auto; border:1px solid #66878a; }
+aside { margin:1.25rem 0; display:flex; flex-wrap:wrap; align-items:center; gap:.8rem; }
+button { background:#c6e9e7; color:#0d292b; border:none; border-radius:.3rem; padding:.6rem 1rem; cursor:pointer; }
+:focus-visible { outline:3px solid #ffdf85; outline-offset:3px; }
+label { display:flex; align-items:center; gap:.6rem; }
+dd { margin:0 0 .65rem; overflow-wrap:anywhere; }
+</style>
+</head>
+<body><main>
+<h1>AEGIS-4D synthetic replay</h1>
+<p>Follow 12 generated frames through the existing replay clock and verified frame store.</p>
+<img id="frame" alt="Generated replay frame" width="320" height="240">
+<aside>
+<button id="play" type="button">Play</button>
+<button id="step" type="button">Step</button>
+<label for="position">Frame <input id="position" type="range" min="1" max="12" value="1"></label>
+<output id="counter" for="position"></output>
+</aside>
+<dl><dt>Replay time</dt><dd id="time"></dd><dt>Verified frame SHA-256</dt><dd id="digest"></dd></dl>
+</main>
+<script>
+const frames = __FRAME_DATA__;
+const frame = document.querySelector("#frame");
+const position = document.querySelector("#position");
+const play = document.querySelector("#play");
+let timer = null;
+function show(index) {
+  const current = frames[index];
+  frame.src = current.image;
+  frame.alt = "Synthetic replay frame " + (index + 1);
+  position.value = index + 1;
+  document.querySelector("#counter").value = (index + 1) + " of " + frames.length;
+  document.querySelector("#time").textContent = current.time_ms + " ms";
+  document.querySelector("#digest").textContent = current.digest;
+}
+function pause() {
+  if (timer !== null) clearInterval(timer);
+  timer = null;
+  play.textContent = "Play";
+}
+function step() {
+  const next = Number(position.value);
+  if (next >= frames.length) { pause(); return; }
+  show(next);
+}
+position.addEventListener("input", () => { pause(); show(Number(position.value) - 1); });
+document.querySelector("#step").addEventListener("click", () => { pause(); step(); });
+play.addEventListener("click", () => {
+  if (timer !== null) { pause(); return; }
+  if (Number(position.value) === frames.length) show(0);
+  play.textContent = "Pause";
+  timer = setInterval(step, 100);
+});
+show(0);
+</script>
+</body></html>
+
